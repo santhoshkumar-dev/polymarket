@@ -42,6 +42,7 @@ const config = Object.freeze({
   windowBuilder: Object.freeze({
     settleDelayMs: 8000,        // wait after a boundary so the closing candle/trades land
     klineHistoryCount: 40,      // 1m candles to pull for indicator warm-up (Redis holds ~30m)
+    minHistory: 30,             // if Redis has fewer candles, backfill from REST (cold-start warmup for MACD/ADX)
     macd: Object.freeze({ fast: 3, slow: 15, signal: 9 }),
     atrPeriod: 14,
     adxPeriod: 14,

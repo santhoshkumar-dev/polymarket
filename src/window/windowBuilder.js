@@ -93,8 +93,12 @@ async function finalize(start) {
   let klines = await readKlineHistory(end, config.windowBuilder.klineHistoryCount);
   const hasOpen = klines.some((k) => +k.open_time === start);
   const hasClose = klines.some((k) => +k.open_time === end - 60_000);
+  // Backfill from REST when the boundary candles are missing OR when there isn't
+  // enough history to warm up the indicators (e.g. the first ~30m after a
+  // restart) — otherwise MACD/ADX come back null for those early windows.
+  const thinHistory = klines.length < config.windowBuilder.minHistory;
   let klineSource = 'redis';
-  if (!hasOpen || !hasClose) {
+  if (!hasOpen || !hasClose || thinHistory) {
     try {
       const bf = await backfillKlines(start, end, config.windowBuilder.klineHistoryCount);
       if (bf.length) { klines = bf; klineSource = 'rest_backfill'; }
