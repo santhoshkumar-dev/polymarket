@@ -1,0 +1,40 @@
+{
+  "name": "polymarket-btc-5m-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Research platform to test microstructure edge on Polymarket BTC Up/Down 5m markets. Phase 1: infrastructure (Redis + MongoDB).",
+  "type": "commonjs",
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:ps": "docker compose ps",
+    "db:init": "node src/infra/initDb.js",
+    "healthcheck": "node scripts/healthcheck.js",
+    "collect:trades": "node src/collectors/collector_trades.js",
+    "collect:klines": "node src/collectors/collector_klines.js",
+    "collect:book": "node src/collectors/collector_orderbook.js",
+    "collect:poly": "node src/collectors/collector_polymarket.js",
+    "collect:all": "node src/collectors/run_all.js",
+    "build:windows": "node src/window/windowBuilder.js",
+    "build:windows:once": "node src/window/windowBuilder.js --once",
+    "label:run": "node src/label/labelEngine.js",
+    "label:once": "node src/label/labelEngine.js --once",
+    "stack:start": "pm2 start ecosystem.config.js",
+    "stack:stop": "pm2 delete ecosystem.config.js",
+    "stack:status": "pm2 status",
+    "stack:logs": "pm2 logs",
+    "progress": "node scripts/progress.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ioredis": "^5.4.1",
+    "mongodb": "^6.8.0",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "pm2": "^5.4.2"
+  }
+}

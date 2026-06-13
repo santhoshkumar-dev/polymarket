@@ -1,0 +1,14 @@
+{
+  "name": "phase0-resolution-validator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Validate which BTC price window Polymarket uses to resolve 'BTC Up/Down 5m' markets.",
+  "type": "commonjs",
+  "main": "validator.js",
+  "scripts": {
+    "start": "node validator.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

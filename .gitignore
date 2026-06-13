@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.log
+logs/
+
+# Phase 0 outputs
+phase0_resolution_validator/results/*.csv
+
+# Python (Phases 5–6)
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,44 @@
+# Phase 1 — Infrastructure: Redis (hot cache) + MongoDB (permanent store)
+# Bring up:  docker compose up -d
+# Tear down: docker compose down        (add -v to also wipe data volumes)
+# Status:    docker compose ps
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: pm_redis
+    restart: unless-stopped
+    ports:
+      # Bind to loopback only — never expose Redis to the public internet.
+      - "127.0.0.1:6379:6379"
+    # appendonly keeps the hot data across restarts; streams are still
+    # trimmed to a ~30min horizon by the collectors (Phase 2).
+    command: ["redis-server", "--appendonly", "yes", "--save", "900", "1"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    container_name: pm_mongo
+    restart: unless-stopped
+    ports:
+      # Bind to loopback only — never expose MongoDB to the public internet.
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-polymarket}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  redis_data:
+  mongo_data:
