@@ -1,0 +1,56 @@
+# Coolify deployment: full stack in one Docker Compose.
+#   app   — Node collectors + window builder + label engine (pm2-runtime)
+#   redis — hot stream cache
+#   mongo — permanent store (windows + polymarket_markets)
+#
+# In Coolify: create a "Docker Compose" resource from this repo and set the
+# compose file path to `docker-compose.coolify.yml`. No public ports are
+# exposed — everything talks over Coolify's internal network by service name.
+# Override env (e.g. BINANCE_* for a different region) in the Coolify UI.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Service-name DNS on the shared Docker network — NOT 127.0.0.1.
+      REDIS_URL: redis://redis:6379
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: polymarket
+      BINANCE_SYMBOL: BTCUSDT
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "900", "1"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: polymarket
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  redis_data:
+  mongo_data:

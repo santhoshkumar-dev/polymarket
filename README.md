@@ -153,8 +153,9 @@ A window's lifecycle: `seeded` → `features_frozen` (Phase 3) → `labeled` (Ph
 
 ## Running unattended (data accumulation)
 
-> **Deploying to a server?** See [DEPLOY.md](DEPLOY.md) for full Ubuntu/Debian
-> steps (Docker stores + pm2 with reboot persistence + the Binance region check).
+> **Deploying?** [COOLIFY.md](COOLIFY.md) for Coolify (Docker Compose from git),
+> or [DEPLOY.md](DEPLOY.md) for a manual Ubuntu/Debian server (Docker + pm2).
+> Both include the mandatory Binance region check.
 
 Backtesting/ML need weeks of windows, so the stack runs continuously under
 [pm2](https://pm2.keymetrics.io/) (installed as a devDependency).

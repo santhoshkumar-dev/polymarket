@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+logs
+*.log
+.env
+.venv
+phase5_backtest/.venv
+phase0_resolution_validator/results
+**/__pycache__
